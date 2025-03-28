@@ -1,7 +1,9 @@
 import { FC } from 'react';
 
-import { Outlet, useNavigate } from 'react-router-dom';
-import { AppBar, Box, Button, Container, Toolbar } from '@mui/material';
+import { Outlet, useNavigate, useNavigation } from 'react-router-dom';
+import { AppBar, Box, Container, styled, Toolbar } from '@mui/material';
+import SearchBar from '../components/SearchBar';
+import AppIconWithText from '../icons/AppIconWithText.tsx';
 
 const pages = [
   { name: 'Home', path: '/' },
@@ -9,29 +11,46 @@ const pages = [
   { name: 'Todos', path: '/todos' },
 ];
 
+const AppBarStyle = styled(AppBar)(({ theme: _ }) => ({
+  minHeight: 64,
+  boxShadow: 'none',
+  background: 'none',
+  borderBottom: '1px solid rgba(255, 255, 255, 0.3)',
+  position: 'absolute',
+  zIndex: 3,
+}));
+
 const EmptyLayout: FC<{}> = () => {
   const navigate = useNavigate();
+  const { state } = useNavigation();
+
+  console.log(state);
+
   return (
     <div>
-      <AppBar position="static">
+      <AppBarStyle position="static" elevation={0}>
         <Container maxWidth="xl">
           <Toolbar disableGutters>
-            <Box sx={{ flexGrow: 1, display: 'flex', alignItems: 'flex-end' }}>
-              {pages.map((page) => (
-                <Button
-                  key={page.path}
-                  onClick={() => {
-                    navigate(page.path);
-                  }}
-                  sx={{ my: 2, color: 'white', display: 'block' }}
-                >
-                  {page.name}
-                </Button>
-              ))}
+            <AppIconWithText sx={{ height: 36, width: 110 }} />
+            <Box
+              sx={{
+                position: 'absolute',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                width: '100%',
+                height: '100%',
+                top: {
+                  xs: 80,
+                  md: 0,
+                },
+              }}
+            >
+              <SearchBar />
             </Box>
           </Toolbar>
         </Container>
-      </AppBar>
+      </AppBarStyle>
       <Outlet />
     </div>
   );

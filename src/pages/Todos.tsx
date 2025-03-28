@@ -3,7 +3,7 @@ import { Helmet } from 'react-helmet-async';
 import { useLoaderData } from 'react-router-dom';
 
 const Todos = () => {
-  const todos: any = useLoaderData();
+  const todos = useLoaderData() as Record<string, any>[];
 
   return (
     <>
@@ -26,6 +26,7 @@ const Todos = () => {
 
 export async function loader() {
   const res = await fetch('https://dummyjson.com/todos');
+  await new Promise((resolve) => setTimeout(resolve, 3000));
   const { todos } = await res.json();
   return todos;
 }

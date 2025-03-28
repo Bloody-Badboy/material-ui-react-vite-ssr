@@ -4,19 +4,23 @@ export function pxToRem(value: number) {
   return `${value / 16}rem`;
 }
 
+const { palette } = createTheme();
 // A custom theme for this app
 const theme = responsiveFontSizes(
   createTheme({
     palette: {
-      mode: 'dark',
+      mode: 'light',
+      bittersweet: palette.augmentColor({
+        color: {
+          main: '#FF5D5D',
+        },
+        name: 'bittersweet',
+      }),
       primary: {
-        main: '#ffdc95',
+        main: '#161616',
       },
       secondary: {
-        main: '#ffdc95',
-      },
-      background: {
-        default: '#161616',
+        main: '#161616',
       },
       error: {
         main: '#ff1744',
@@ -24,7 +28,7 @@ const theme = responsiveFontSizes(
     },
     typography: {
       fontSize: 12.5,
-      fontFamily: '\'Rubik\', sans-serif',
+      fontFamily: '"Hanken Grotesk", sans-serif',
       fontWeightLight: 300,
       fontWeightRegular: 400,
       fontWeightMedium: 600,
@@ -34,8 +38,6 @@ const theme = responsiveFontSizes(
       MuiCard: {
         styleOverrides: {
           root: {
-            background: '#2b2b2b',
-            boxShadow: `0 15px 35px rgba(0, 0, 0, 0.5)`,
             borderRadius: 8,
             zIndex: 0,
           },
@@ -44,7 +46,9 @@ const theme = responsiveFontSizes(
       MuiButton: {
         styleOverrides: {
           root: {
-            borderRadius: 16,
+            minHeight: 40,
+            borderRadius: 6,
+            boxShadow: 'none',
           },
         },
       },

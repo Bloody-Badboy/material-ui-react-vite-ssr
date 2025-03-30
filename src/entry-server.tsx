@@ -1,17 +1,22 @@
 import createEmotionServer from '@emotion/server/create-instance';
 import type * as express from 'express';
 import { renderToString } from 'react-dom/server';
-import { createStaticHandler, createStaticRouter, StaticRouterProvider } from 'react-router-dom/server';
+import {
+  createStaticHandler,
+  createStaticRouter,
+  StaticRouterProvider,
+} from 'react-router-dom/server';
 import App from './App';
 import createEmotionCache from './createEmotionCache';
 import routes from './routes';
+import { getQueryClient } from './utils/queryClient.ts';
+import { dehydrate } from '@tanstack/react-query';
+import { CurrencyListQueryOption } from './queries/useCurrencyList.ts';
+import { CategoryListQueryOption } from './queries/useCategoryList.ts';
 
 const helmetContext = {};
 
-export function createFetchRequest(
-  req: express.Request,
-  res: express.Response,
-): Request {
+export function createFetchRequest(req: express.Request, res: express.Response): Request {
   const origin = `${req.protocol}://${req.get('host')}`;
   const url = new URL(req.originalUrl || req.url, origin);
   const controller = new AbortController();
@@ -51,8 +56,7 @@ interface IRenderProps {
 
 export async function render({ req, res }: IRenderProps) {
   const cache = createEmotionCache();
-  const { extractCriticalToChunks, constructStyleTagsFromChunks } =
-    createEmotionServer(cache);
+  const { extractCriticalToChunks, constructStyleTagsFromChunks } = createEmotionServer(cache);
 
   const { query, dataRoutes } = createStaticHandler(routes);
   const remixRequest = createFetchRequest(req, res);
@@ -64,13 +68,21 @@ export async function render({ req, res }: IRenderProps) {
 
   const routerWithContext = createStaticRouter(dataRoutes, context);
 
+  const queryClient = getQueryClient();
+  await Promise.all([
+    queryClient.fetchQuery(CurrencyListQueryOption),
+    queryClient.fetchQuery(CategoryListQueryOption),
+  ]);
+
   const html = renderToString(
-    <App emotionCache={cache} helmetContext={helmetContext}>
+    <App emotionCache={cache} queryClient={queryClient} helmetContext={helmetContext}>
       <StaticRouterProvider router={routerWithContext} context={context} />
     </App>,
   );
   const emotionChunks = extractCriticalToChunks(html);
   const emotionCss = constructStyleTagsFromChunks(emotionChunks);
 
-  return { html, emotionCss, helmetContext };
+  const dehydratedState = dehydrate(queryClient);
+
+  return { html, emotionCss, dehydratedState, helmetContext };
 }

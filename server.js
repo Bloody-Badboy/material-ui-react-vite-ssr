@@ -56,6 +56,8 @@ app.use('*all', async (req, res) => {
 
     const rendered = await render({ req, res }, ssrManifest);
 
+    const stringifiedState = JSON.stringify(rendered.dehydratedState).replace(/</g, '\\u003c');
+
     const helmetHtml = Object.values(rendered.helmetContext?.helmet || {})
       .map((value) => value.toString() || '')
       .join(' ');
@@ -64,7 +66,11 @@ app.use('*all', async (req, res) => {
       .replace(/<!--render-helmet-->.*?<!--\/render-helmet-->/s, helmetHtml)
       .replace(`<!--emotion-css-->`, rendered.emotionCss ?? '')
       .replace(`<!--app-head-->`, rendered.head ?? '')
-      .replace(`<!--app-html-->`, rendered.html ?? '');
+      .replace(`<!--app-html-->`, rendered.html ?? '')
+      .replace(
+        '<!--dehydrated-state-->',
+        `<script>window.__REHYDRATED_STATE__ = ${stringifiedState}</script>`,
+      );
 
     res.status(200).set({ 'Content-Type': 'text/html' }).send(html);
   } catch (e) {

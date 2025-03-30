@@ -1,7 +1,7 @@
 import { type RouteObject } from 'react-router-dom';
 import EmptyLayout from './layouts/EmptyLayout';
 import About from './pages/About';
-import Home from './pages/Home';
+import Home, { loader as homeLoader } from './pages/Home';
 import NotFound from './pages/NotFound';
 import Todos, { loader as todosLoader } from './pages/Todos';
 
@@ -13,6 +13,7 @@ const routes: RouteObject[] = [
       {
         path: '/',
         element: <Home />,
+        loader: homeLoader,
       },
       {
         path: '/about',

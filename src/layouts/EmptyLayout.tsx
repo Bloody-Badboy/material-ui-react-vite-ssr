@@ -1,6 +1,6 @@
 import { FC } from 'react';
 
-import { Outlet, useNavigate, useNavigation } from 'react-router-dom';
+import { Outlet, useNavigate } from 'react-router-dom';
 import { AppBar, Box, Container, styled, Toolbar } from '@mui/material';
 import SearchBar from '../components/SearchBar';
 import AppIconWithText from '../icons/AppIconWithText.tsx';
@@ -22,9 +22,6 @@ const AppBarStyle = styled(AppBar)(({ theme: _ }) => ({
 
 const EmptyLayout: FC<{}> = () => {
   const navigate = useNavigate();
-  const { state } = useNavigation();
-
-  console.log(state);
 
   return (
     <div>

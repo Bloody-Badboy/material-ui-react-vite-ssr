@@ -19,14 +19,16 @@ const SearchBar = () => {
 
   return (
     <>
-      <Card sx={{ margin: 'auto' }} elevation={0}>
+      <Card
+        sx={{ margin: 'auto', width: '100%', maxWidth: 400, minHeight: 54, display: 'flex' }}
+        elevation={0}
+      >
         <Stack
           flexDirection="row"
           alignItems="center"
           sx={{
             px: 1.5,
-            minHeight: 54,
-            minWidth: 400,
+            flex: 1,
           }}
           onClick={(e) => {
             handleClick(e);

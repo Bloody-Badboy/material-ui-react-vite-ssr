@@ -1,8 +1,34 @@
 import { Helmet } from 'react-helmet-async';
 import { Box, Container, Stack, Typography } from '@mui/material';
 import Slider, { Settings } from '@ant-design/react-slick';
+import {
+  FeatureOfferListQueryOption,
+  useFeaturedOfferList,
+} from '../queries/useFeaturedOfferList.ts';
+import { useLoaderData } from 'react-router-dom';
+import { getQueryClient } from '../utils/queryClient.ts';
+import { dehydrate, HydrationBoundary } from '@tanstack/react-query';
+
+export async function loader() {
+  const queryClient = getQueryClient();
+
+  await queryClient.prefetchQuery(FeatureOfferListQueryOption);
+  return { dehydratedState: dehydrate(queryClient) };
+}
 
 const Home = () => {
+  const { dehydratedState } = useLoaderData() as Awaited<ReturnType<typeof loader>>;
+
+  return (
+    <HydrationBoundary state={dehydratedState}>
+      <HomeContent />
+    </HydrationBoundary>
+  );
+};
+
+const HomeContent = () => {
+  const todos = useFeaturedOfferList();
+
   const settingsHandpickedCollections: Settings = {
     dots: false,
     infinite: false,
